@@ -22,45 +22,62 @@ plants = ['apple', 'banana', 'carrot', 'spinach', 'orange', 'potato', 'grape',
 import time
 import tracemalloc
 
+
 def st(f):
     def w(*a):
         t = time.perf_counter()
         tracemalloc.start()
+
         r = f(*a)
+
         peak = tracemalloc.get_traced_memory()[1]
         tracemalloc.stop()
-        print(f"Время: {time.perf_counter()-t:.6f} с, Память: {peak/1024:.2f} КБ")
+
+        print(
+            f"Время: {time.perf_counter() - t:.6f} с, "
+            f"Память: {peak / 1024:.2f} КБ"
+        )
+
         return r
     return w
 
-
-    
 
 def key(s, n=4):
     """Переводим строку в число по первым n символам."""
     s = s[:n].ljust(n)
     k = 0
+
     for c in s:
         k = k * 256 + ord(c)
+
     return k
+
 
 @st
 def interpolation_search(arr, x):
     low = 0
     high = len(arr) - 1
 
-    while low <= high and arr[low] <= x <= arr[high]:
-        # защита от деления на ноль, когда все элементы равны
+    while low <= high:
+        if not (arr[low] <= x <= arr[high]):
+            return -1
+
+        
         if arr[low] == arr[high]:
             return low if arr[low] == x else -1
 
-        kl, kh = key(arr[low]), key(arr[high])
-        if kl == kh:  # ключи совпали, но строки разные — интерполировать нечем
+        kl = key(arr[low])
+        kh = key(arr[high])
+        kx = key(x)
+
+        
+        if kl == kh:
             pos = (low + high) // 2
         else:
-            pos = low + (key(x) - kl) * (high - low) // (kh - kl)
-            # защита от выхода за границы: ключ по 4 символам лишь приблизителен
-            pos = max(low, min(high, pos))
+            pos = low + (kx - kl) * (high - low) // (kh - kl)
+
+       
+        pos = max(low, min(high, pos))
 
         if arr[pos] == x:
             return pos
@@ -71,11 +88,19 @@ def interpolation_search(arr, x):
 
     return -1
 
-plants = ['apple', 'banana', 'carrot', 'spinach', 'orange', 'potato', 'grape',
-          'broccoli', 'pear', 'tomato', 'mango', 'onion', 'peach', 'cucumber',
-          'cherry', 'pepper', 'lemon', 'pumpkin', 'plum', 'lettuce']
-arr = sorted(plants)  # интерполяционный поиск работает только на отсортированном списке
 
-print(interpolation_search(arr, 'watermelon'))  # -1
-print(interpolation_search(arr, 'pear'))        # 13
-print(interpolation_search(arr, 'apple'))       # 0
+plants = [
+    'apple', 'banana', 'carrot', 'spinach', 'orange',
+    'potato', 'grape', 'broccoli', 'pear', 'tomato',
+    'mango', 'onion', 'peach', 'cucumber',
+    'cherry', 'pepper', 'lemon', 'pumpkin',
+    'plum', 'lettuce'
+]
+
+arr = sorted(plants)
+
+print("Отсортированный список:", arr)
+
+print(interpolation_search(arr, 'watermelon'))
+print(interpolation_search(arr, 'pear'))
+print(interpolation_search(arr, 'apple'))
