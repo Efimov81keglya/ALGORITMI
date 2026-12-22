@@ -1,0 +1,81 @@
+Краткая справка: интерполяционный поиск в Python
+Интерполяционный поиск — это алгоритм поиска элемента в отсортированном массиве, который улучшает бинарный поиск за счёт более точной оценки позиции искомого значения. Вместо того чтобы всегда делить диапазон пополам, он «предсказывает» вероятный индекс на основе значения элемента и распределения данных.
+
+Ключевые условия работы:
+Алгоритм корректно работает только при соблюдении требований:
+
+массив отсортирован по возрастанию;
+элементы — числовые значения;
+желательно, чтобы данные были равномерно распределены (тогда эффективность максимальна).
+
+(автор списка НЕ михаил)
+за основу был взят список. Его нельзя назвать массивом, т.к. в нем нет числовых данных
+
+plants = ['apple', 'banana', 'carrot', 'spinach', 'orange', 'potato', 'grape',
+          'broccoli', 'pear', 'tomato', 'mango', 'onion', 'peach', 'cucumber',
+          'cherry', 'pepper', 'lemon', 'pumpkin', 'plum', 'lettuce']
+
+
+
+ДЕКОРАТОР ДЛЯ ОПРЕДЕЛЕНИЯ ВРЕМЕНИ РАБОТЫ АЛГОРИТМА И ЕГО РАЗМЕРА
+
+import time
+import tracemalloc
+
+def st(f):
+    def w(*a):
+        t = time.perf_counter()
+        tracemalloc.start()
+        r = f(*a)
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        print(f"Время: {time.perf_counter()-t:.6f} с, Память: {peak/1024:.2f} КБ")
+        return r
+    return w
+
+
+    
+
+def key(s, n=4):
+    """Переводим строку в число по первым n символам."""
+    s = s[:n].ljust(n)
+    k = 0
+    for c in s:
+        k = k * 256 + ord(c)
+    return k
+
+@st
+def interpolation_search(arr, x):
+    low = 0
+    high = len(arr) - 1
+
+    while low <= high and arr[low] <= x <= arr[high]:
+        # защита от деления на ноль, когда все элементы равны
+        if arr[low] == arr[high]:
+            return low if arr[low] == x else -1
+
+        kl, kh = key(arr[low]), key(arr[high])
+        if kl == kh:  # ключи совпали, но строки разные — интерполировать нечем
+            pos = (low + high) // 2
+        else:
+            pos = low + (key(x) - kl) * (high - low) // (kh - kl)
+            # защита от выхода за границы: ключ по 4 символам лишь приблизителен
+            pos = max(low, min(high, pos))
+
+        if arr[pos] == x:
+            return pos
+        elif arr[pos] < x:
+            low = pos + 1
+        else:
+            high = pos - 1
+
+    return -1
+
+plants = ['apple', 'banana', 'carrot', 'spinach', 'orange', 'potato', 'grape',
+          'broccoli', 'pear', 'tomato', 'mango', 'onion', 'peach', 'cucumber',
+          'cherry', 'pepper', 'lemon', 'pumpkin', 'plum', 'lettuce']
+arr = sorted(plants)  # интерполяционный поиск работает только на отсортированном списке
+
+print(interpolation_search(arr, 'watermelon'))  # -1
+print(interpolation_search(arr, 'pear'))        # 13
+print(interpolation_search(arr, 'apple'))       # 0
