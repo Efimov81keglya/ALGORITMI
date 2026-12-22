@@ -21,10 +21,12 @@ plants = ['apple', 'banana', 'carrot', 'spinach', 'orange', 'potato', 'grape',
 
 import time
 import tracemalloc
+import functools
 
 
-def st(f):
-    def w(*a):
+def measure(f):
+    @functools.wraps(f)
+    def wrapper(*a):
         t = time.perf_counter()
         tracemalloc.start()
 
@@ -39,7 +41,7 @@ def st(f):
         )
 
         return r
-    return w
+    return wrapper
 
 
 def key(s, n=4):
@@ -53,7 +55,7 @@ def key(s, n=4):
     return k
 
 
-@st
+@measure
 def interpolation_search(arr, x):
     low = 0
     high = len(arr) - 1
@@ -62,7 +64,6 @@ def interpolation_search(arr, x):
         if not (arr[low] <= x <= arr[high]):
             return -1
 
-        
         if arr[low] == arr[high]:
             return low if arr[low] == x else -1
 
@@ -70,13 +71,11 @@ def interpolation_search(arr, x):
         kh = key(arr[high])
         kx = key(x)
 
-        
         if kl == kh:
             pos = (low + high) // 2
         else:
             pos = low + (kx - kl) * (high - low) // (kh - kl)
 
-       
         pos = max(low, min(high, pos))
 
         if arr[pos] == x:
@@ -104,3 +103,4 @@ print("Отсортированный список:", arr)
 print(interpolation_search(arr, 'watermelon'))
 print(interpolation_search(arr, 'pear'))
 print(interpolation_search(arr, 'apple'))
+
