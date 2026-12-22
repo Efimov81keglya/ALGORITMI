@@ -1,0 +1,137 @@
+АЛГОРИТМЫ ПОИСКА:
+
+#Бинарный:
+
+import time
+import tracemalloc
+
+
+def measure(f):
+    """Декоратор для замера времени выполнения и пикового потребления памяти."""
+    def wrapper(*a):
+        t = time.perf_counter()
+        tracemalloc.start()
+
+        r = f(*a)
+
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+
+        print(
+            f"Время: {time.perf_counter() - t:.6f} с, "
+            f"Память: {peak / 1024:.2f} КБ"
+        )
+
+        return r
+    return wrapper
+
+
+@measure
+def binary_search(arr, target):
+    """
+    Бинарный поиск по отсортированному списку: возвращает индекс элемента
+    или -1, если он не найден.
+    """
+    low = 0
+    high = len(arr) - 1
+
+    while low <= high:
+        mid = (low + high) // 2
+
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+
+    return -1
+
+
+plants = [
+    'apple', 'banana', 'carrot', 'spinach', 'orange',
+    'potato', 'grape', 'broccoli', 'pear', 'tomato',
+    'mango', 'onion', 'peach', 'cucumber',
+    'cherry', 'pepper', 'lemon', 'pumpkin',
+    'plum', 'lettuce'
+]
+
+# Важно: бинарный поиск работает только по отсортированному списку!
+arr = sorted(plants)
+
+# Демонстрация работы
+print("Отсортированный список:", arr)
+print()
+
+result_watermelon = binary_search(arr, 'watermelon')
+print(f"'watermelon': индекс = {result_watermelon}")
+print()
+
+result_pear = binary_search(arr, 'pear')
+print(f"'pear': индекс = {result_pear}")
+print()
+
+result_apple = binary_search(arr, 'apple')
+print(f"'apple': индекс = {result_apple}")
+
+
+#Линейный:
+
+import time
+import tracemalloc
+
+
+def measure(f):
+    """Декоратор для замера времени выполнения и пикового потребления памяти."""
+    def wrapper(*a):
+        t = time.perf_counter()
+        tracemalloc.start()
+
+        r = f(*a)
+
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+
+        print(
+            f"Время: {time.perf_counter() - t:.6f} с, "
+            f"Память: {peak / 1024:.2f} КБ"
+        )
+
+        return r
+    return wrapper
+
+
+@measure
+def linear_search(arr, target):
+    """
+    Линейный поиск: возвращает индекс первого вхождения target в arr,
+    или -1, если элемент не найден.
+    """
+    for index, value in enumerate(arr):
+        if value == target:
+            return index
+    return -1
+
+
+plants = [
+    'apple', 'banana', 'carrot', 'spinach', 'orange',
+    'potato', 'grape', 'broccoli', 'pear', 'tomato',
+    'mango', 'onion', 'peach', 'cucumber',
+    'cherry', 'pepper', 'lemon', 'pumpkin',
+    'plum', 'lettuce'
+]
+
+# Демонстрация работы
+print("Список растений:", plants)
+print()
+
+result_watermelon = linear_search(plants, 'watermelon')
+print(f"'watermelon': индекс = {result_watermelon}")
+print()
+
+result_pear = linear_search(plants, 'pear')
+print(f"'pear': индекс = {result_pear}")
+print()
+
+result_apple = linear_search(plants, 'apple')
+print(f"'apple': индекс = {result_apple}")
