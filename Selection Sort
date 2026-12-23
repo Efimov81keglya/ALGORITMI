@@ -9,23 +9,23 @@
 
 import time
 import tracemalloc
+import functools
 import random
 
-def st(f):
-    def w(*a):
-        tracemalloc.start()
+
+def measure(f):
+    @functools.wraps(f)
+    def wrapper(*args):
         t = time.perf_counter()
-        r = f(*a)
-        elapsed = time.perf_counter() - t
-        peak = tracemalloc.get_traced_memory()[1]
+        r = f(*args)
+        current, peak = tracemalloc.get_traced_memory()  # распаковка кортежа
         tracemalloc.stop()
-        print(f"Время: {elapsed:.6f} с, Память: {peak/1024:.2f} КБ")
+        print(f"Время: {time.perf_counter() - t:.6f} с, Память: {peak / 1024:.2f} КБ")
         return r
-    return w
+    return wrapper
 
 
-
-@st
+@measure
 def selection_sort(arr):
     n = len(arr)
     for i in range(n - 1):
@@ -33,19 +33,17 @@ def selection_sort(arr):
         for j in range(i + 1, n):
             if arr[j] < arr[min_index]:
                 min_index = j
-        arr[i], arr[min_index] = arr[min_index], arr[i]
+        if min_index != i:          # избегаем лишнего обмена
+            arr[i], arr[min_index] = arr[min_index], arr[i]
     return arr
 
-# Генерация массива
-numbers = []
-while len(numbers) < 50:
-    num = random.randint(0, 50)
-    if num not in numbers:
-        numbers.append(num)
 
-print("Исходный массив (50 уникальных чисел):")
+numbers = random.sample(range(51), 50)
+
+print("Исходный массив:")
 print(numbers)
 
 sorted_numbers = selection_sort(numbers)
+
 print("\nОтсортированный массив:")
 print(sorted_numbers)
