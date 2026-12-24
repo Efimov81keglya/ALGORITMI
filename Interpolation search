@@ -44,6 +44,8 @@ def measure(f):
     return wrapper
 
 
+
+
 def key(s, n=4):
     """Переводим строку в число по первым n символам."""
     s = s[:n].ljust(n)
@@ -55,6 +57,9 @@ def key(s, n=4):
     return k
 
 
+
+
+
 @measure
 def interpolation_search(arr, x):
     low = 0
@@ -63,13 +68,16 @@ def interpolation_search(arr, x):
     while low <= high:
         if not (arr[low] <= x <= arr[high]):
             return -1
-
+            
         if arr[low] == arr[high]:
             return low if arr[low] == x else -1
+
+            
 
         kl = key(arr[low])
         kh = key(arr[high])
         kx = key(x)
+
 
         if kl == kh:
             pos = (low + high) // 2
@@ -77,6 +85,9 @@ def interpolation_search(arr, x):
             pos = low + (kx - kl) * (high - low) // (kh - kl)
 
         pos = max(low, min(high, pos))
+
+
+
 
         if arr[pos] == x:
             return pos
@@ -86,6 +97,8 @@ def interpolation_search(arr, x):
             high = pos - 1
 
     return -1
+
+
 
 
 plants = [
